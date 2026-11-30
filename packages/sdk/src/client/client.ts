@@ -29,6 +29,7 @@ import { InsurUpLanguageClient } from '../clients/language.js';
 import { InsurUpTemplateClient } from '../clients/template.js';
 import { InsurUpOAuthClientClient } from '../clients/oauthClient.js';
 import { InsurUpMeClient } from '../clients/me.js';
+import { InsurUpSystemClient } from '../clients/system.js';
 import { InsurUpAdminClient } from '../clients/admin.js';
 
 /**
@@ -198,6 +199,13 @@ export class DefaultInsurUpClient<TContext = void> {
   public readonly me: InsurUpMeClient;
 
   /**
+   * System Client
+   *
+   * Reads the platform's own state without a token, such as its maintenance, for a banner or a closed screen.
+   */
+  public readonly system: InsurUpSystemClient;
+
+  /**
    * Admin Panel Client
    *
    * Provides every admin panel operation, grouped by area (users, roles, agencies and billing, catalog,
@@ -249,6 +257,7 @@ export class DefaultInsurUpClient<TContext = void> {
     this.templates = new InsurUpTemplateClient(this.http);
     this.oauthClients = new InsurUpOAuthClientClient(this.http);
     this.me = new InsurUpMeClient(this.http);
+    this.system = new InsurUpSystemClient(this.http);
     this.admin = new InsurUpAdminClient(this.http);
   }
 

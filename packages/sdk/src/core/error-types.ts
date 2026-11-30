@@ -34,6 +34,11 @@ export enum InsurUpServerErrorType {
   MethodNotAllowed = 'MethodNotAllowed',
   Unauthorized = 'Unauthorized',
   Upstream = 'Upstream',
+  /**
+   * 503: the platform is in a read-only or closed maintenance (codes `MAINTENANCE_READ_ONLY` / `MAINTENANCE_CLOSED`).
+   * It answers the same until an admin ends the maintenance, so it is never retried.
+   */
+  Maintenance = 'Maintenance',
 }
 
 /**

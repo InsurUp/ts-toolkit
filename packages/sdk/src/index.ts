@@ -36,6 +36,7 @@ export { InsurUpInsuranceClient } from './clients/insurance.js';
 export { InsurUpProposalClient } from './clients/proposal.js';
 export { InsurUpFileClient } from './clients/file.js';
 export { InsurUpLanguageClient } from './clients/language.js';
+export { InsurUpSystemClient } from './clients/system.js';
 export { InsurUpTemplateClient } from './clients/template.js';
 export { InsurUpOAuthClientClient } from './clients/oauthClient.js';
 export { InsurUpMeClient } from './clients/me.js';
@@ -54,6 +55,7 @@ export { InsurUpAdminInsurGatewayClient } from './clients/admin/insurGateway.js'
 export { InsurUpAdminInsurGatewayPlatformClient } from './clients/admin/insurGatewayPlatform.js';
 export { InsurUpAdminResourceKeysClient } from './clients/admin/resourceKeys.js';
 export { InsurUpAdminReleaseNotesClient } from './clients/admin/releaseNotes.js';
+export { InsurUpAdminMaintenanceClient } from './clients/admin/maintenance.js';
 export { InsurUpAdminCacheClient } from './clients/admin/cache.js';
 export { InsurUpAdminObservabilityClient } from './clients/admin/observability.js';
 export { InsurUpAdminAlertsClient } from './clients/admin/alerts.js';

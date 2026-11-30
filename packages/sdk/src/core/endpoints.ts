@@ -1362,6 +1362,13 @@ export const languages = {
 } as const;
 
 /**
+ * System endpoints: the platform's own state, readable without signing in
+ */
+export const system = {
+  getMaintenanceStatus: 'system/maintenance/status',
+} as const;
+
+/**
  * Templates endpoints
  */
 export const templates = {
@@ -1717,6 +1724,10 @@ export const admin = {
     flush: 'cache/flush',
   },
 
+  maintenance: {
+    settings: 'system/maintenance',
+  },
+
   observability: {
     getCapabilities: 'observability/capabilities',
     searchLogs: 'observability/logs/search',
@@ -1960,6 +1971,7 @@ export const endpoints = {
   agentBranches,
   files,
   languages,
+  system,
   templates,
   b2c,
   proposals,
