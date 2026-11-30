@@ -16,6 +16,7 @@ export * from './insurGateway.js';
 export * from './insurGatewayPlatform.js';
 export * from './resourceKeys.js';
 export * from './releaseNotes.js';
+export * from './maintenance.js';
 export * from './observability.js';
 export * from './alerts.js';
 export * from './errors.js';

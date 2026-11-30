@@ -25,6 +25,7 @@ export * from './insurance.js';
 export * from './travel.js';
 export * from './proposals.js';
 export * from './proposal-events.js';
+export * from './maintenance.js';
 
 // Meta types (hand-written)
 export type {

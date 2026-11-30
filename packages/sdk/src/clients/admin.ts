@@ -16,6 +16,7 @@ import { InsurUpAdminInsurGatewayClient } from './admin/insurGateway.js';
 import { InsurUpAdminInsurGatewayPlatformClient } from './admin/insurGatewayPlatform.js';
 import { InsurUpAdminInvestigationsClient } from './admin/investigations.js';
 import { InsurUpAdminInvitesClient } from './admin/invites.js';
+import { InsurUpAdminMaintenanceClient } from './admin/maintenance.js';
 import { InsurUpAdminMessagesClient } from './admin/messages.js';
 import { InsurUpAdminObservabilityClient } from './admin/observability.js';
 import { InsurUpAdminProductsClient } from './admin/products.js';
@@ -80,6 +81,9 @@ export class InsurUpAdminClient {
   /** The platform cache. */
   public readonly cache: InsurUpAdminCacheClient;
 
+  /** The platform's maintenance: notice, read-only or closed. */
+  public readonly maintenance: InsurUpAdminMaintenanceClient;
+
   /** Logs, metrics, traces, InsurGateway calls and database statistics. */
   public readonly observability: InsurUpAdminObservabilityClient;
 
@@ -114,6 +118,7 @@ export class InsurUpAdminClient {
     this.resourceKeys = new InsurUpAdminResourceKeysClient(http);
     this.releaseNotes = new InsurUpAdminReleaseNotesClient(http);
     this.cache = new InsurUpAdminCacheClient(http);
+    this.maintenance = new InsurUpAdminMaintenanceClient(http);
     this.observability = new InsurUpAdminObservabilityClient(http);
     this.alerts = new InsurUpAdminAlertsClient(http);
     this.errors = new InsurUpAdminErrorsClient(http);

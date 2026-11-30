@@ -26,6 +26,7 @@ const ERROR_TYPE_URLS = {
   'https://api.insurup.com/problems/unsupported-media-type':
     InsurUpServerErrorType.UnsupportedMediaType,
   'https://api.insurup.com/problems/method-not-allowed': InsurUpServerErrorType.MethodNotAllowed,
+  'https://api.insurup.com/problems/maintenance': InsurUpServerErrorType.Maintenance,
 } as const;
 
 /**

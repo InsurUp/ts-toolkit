@@ -4,7 +4,12 @@
  */
 
 import type { InsurUpResult } from '../core/result.js';
-import { createSuccess, createSuccessNoContent, InsurUpClientErrorType } from '../core/result.js';
+import {
+  createSuccess,
+  createSuccessNoContent,
+  InsurUpClientErrorType,
+  InsurUpServerErrorType,
+} from '../core/result.js';
 import {
   parseServerError,
   createNetworkError,
@@ -740,9 +745,13 @@ export class HttpTransport {
       return false;
     }
 
-    // Retry server errors with retryable status codes
+    // Retry server errors with retryable status codes. A maintenance refusal is a 503 too, but it answers the same until
+    // an admin ends the maintenance, so retrying it only keeps the caller waiting.
     if (result.kind === 'server-error') {
-      return this.options.retry.retryableStatusCodes.includes(result.status);
+      return (
+        result.type !== InsurUpServerErrorType.Maintenance &&
+        this.options.retry.retryableStatusCodes.includes(result.status)
+      );
     }
 
     // Retry client errors for network issues but not timeouts
