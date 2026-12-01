@@ -161,9 +161,15 @@ export enum MetricSignal {
   Containers = 'CONTAINERS',
   /** The blackbox exporter's probes of the public endpoints: up, how fast, and their certificates. */
   Probes = 'PROBES',
-  /** The monitoring itself: the scrape targets Prometheus can't reach, and the samples it can't forward. */
+  /**
+   * The monitoring itself: the scrape targets Prometheus can't reach, the samples it can't forward, what VictoriaLogs
+   * took in, and what the monitoring agents fail to deliver.
+   */
   Monitoring = 'MONITORING',
-  /** The MinIO cluster: its drives and capacity. */
+  /**
+   * The object store, MinIO's cluster in the old datacenter or SeaweedFS in the new one: its drives, its capacity, and
+   * SeaweedFS' volumes.
+   */
   Minio = 'MINIO',
   /** A service's health checks, by check: each one's status and how long it ran. */
   Health = 'HEALTH',
@@ -183,6 +189,16 @@ export enum MetricSignal {
    * state, and how long the oplog reaches back.
    */
   MongoDb = 'MONGODB',
+  /**
+   * The DNS servers, by server, as BIND reports itself: whether it answers, the queries it gets, the share it fails
+   * (SERVFAIL), and the lookups at the outside resolvers that fail.
+   */
+  Dns = 'DNS',
+  /**
+   * The Vault servers, by server: the sealed ones, the one leading, the members its Raft autopilot reports unhealthy,
+   * and how long requests take.
+   */
+  Vault = 'VAULT',
 }
 
 /**
@@ -191,18 +207,23 @@ export enum MetricSignal {
  * Ölçülen değer; bir zaman aralığında sayımlar saniye başınadır, tek bir anda aralığın toplamıdır.
  */
 export enum MetricMeasure {
-  /** Requests, consumed messages, or proposal creations, premiums and purchases whatever their outcome. */
+  /**
+   * Requests, consumed messages, DNS queries, or proposal creations, premiums and purchases whatever their outcome.
+   */
   Requests = 'REQUESTS',
   /**
    * 5xx responses, messages whose consumer threw, proposal steps that failed or got no answer in time, or MongoDB's
    * server asserts.
    */
   Errors = 'ERRORS',
-  /** Outgoing requests that got no response. */
+  /**
+   * Outgoing requests that got no response, or a DNS server's lookups at the outside resolvers that failed, NXDOMAIN
+   * aside.
+   */
   Failures = 'FAILURES',
   /** Message consumptions retried. */
   Retries = 'RETRIES',
-  /** Mean duration, ms: of a request, a consumption, or a probe's check. */
+  /** Mean duration, ms: of a request, a consumption, a probe's check, or a request Vault served. */
   LatencyAverage = 'LATENCY_AVERAGE',
   /** Median duration, ms. */
   LatencyP50 = 'LATENCY_P50',
@@ -267,8 +288,8 @@ export enum MetricMeasure {
   /** Keys stored. */
   Keys = 'KEYS',
   /**
-   * The share of requests answered with a 5xx status, of consumed messages whose consumer threw, or of proposal
-   * steps that failed or got no answer in time, in percent.
+   * The share of requests answered with a 5xx status, of consumed messages whose consumer threw, of proposal steps
+   * that failed or got no answer in time, or of DNS queries answered SERVFAIL, in percent.
    */
   ErrorPercent = 'ERROR_PERCENT',
   /** 95th-percentile wait of a database checkout for a connection, ms. */
@@ -302,7 +323,9 @@ export enum MetricMeasure {
    * cache.
    */
   MemoryUsedPercent = 'MEMORY_USED_PERCENT',
-  /** Space in use, percent: of a filesystem, or of the MinIO cluster's usable capacity. */
+  /**
+   * Space in use, percent: of a filesystem, or of the object store, MinIO's usable capacity or SeaweedFS' fullest disk.
+   */
   DiskUsedPercent = 'DISK_USED_PERCENT',
   /** The share of time a disk was busy with I/O, percent. */
   DiskBusyPercent = 'DISK_BUSY_PERCENT',
@@ -316,11 +339,14 @@ export enum MetricMeasure {
   FailingProbes = 'FAILING_PROBES',
   /** Days until the earliest certificate a probe was served expires; negative once it has. */
   CertificateDaysLeft = 'CERTIFICATE_DAYS_LEFT',
-  /** Scrape targets Prometheus couldn't reach at its last attempt, or MongoDB nodes its exporter couldn't. */
+  /**
+   * Scrape targets Prometheus couldn't reach at its last attempt, or MongoDB nodes or DNS servers their exporter
+   * couldn't.
+   */
   TargetsDown = 'TARGETS_DOWN',
   /** Samples Prometheus failed to forward to its remote-write targets. */
   RemoteWriteFailures = 'REMOTE_WRITE_FAILURES',
-  /** Drives the MinIO cluster reports offline. */
+  /** Drives the object store reports offline: MinIO's offline drives, or SeaweedFS' disks whose last check failed. */
   OfflineDrives = 'OFFLINE_DRIVES',
   /**
    * Connections in use, percent: Redis's connected clients of its maxclients, or a MongoDB node's open connections of
@@ -346,7 +372,10 @@ export enum MetricMeasure {
   FailedWindows = 'FAILED_WINDOWS',
   /** The policy transfer runs left Started for hours. */
   StuckTriggers = 'STUCK_TRIGGERS',
-  /** The members of a replica set some member reports unhealthy: down, unreachable, or not answering its heartbeats. */
+  /**
+   * The members of a replica set some member reports unhealthy: down, unreachable, or not answering its heartbeats. For
+   * Vault, the servers its leader's Raft autopilot reports unhealthy.
+   */
   MembersDown = 'MEMBERS_DOWN',
   /** How far the furthest-behind secondary trails the primary, s. */
   ReplicationLagSeconds = 'REPLICATION_LAG_SECONDS',
@@ -393,6 +422,18 @@ export enum MetricMeasure {
   CheckpointDuration = 'CHECKPOINT_DURATION',
   /** Connections opened: far above the open ones, clients keep reconnecting. */
   ConnectionsCreated = 'CONNECTIONS_CREATED',
+  /** The object store's volumes of the most a server may hold, percent: SeaweedFS refuses new files at 100%. */
+  VolumesUsedPercent = 'VOLUMES_USED_PERCENT',
+  /** The object store's volumes made read-only because their disk ran low on space. */
+  ReadOnlyVolumes = 'READ_ONLY_VOLUMES',
+  /** Metric points, log records and spans the monitoring agents or their gateway failed to deliver. */
+  DeliveryFailures = 'DELIVERY_FAILURES',
+  /** How full the monitoring agents' and their gateway's delivery queues are, percent: at 100% new data is refused. */
+  DeliveryQueuePercent = 'DELIVERY_QUEUE_PERCENT',
+  /** Vault servers that are sealed: they serve nothing until unsealed by hand. */
+  SealedNodes = 'SEALED_NODES',
+  /** Vault servers that lead the cluster; exactly one should. */
+  Leaders = 'LEADERS',
 }
 
 /**
