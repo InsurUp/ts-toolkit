@@ -104,6 +104,47 @@ describe('AdminProductsClient', () => {
     }
   });
 
+  it('create sends branded and reads it back', async () => {
+    let receivedBody: unknown;
+    server.use(
+      http.post(`${BASE_URL}/products`, async ({ request }) => {
+        receivedBody = await request.json();
+        return HttpResponse.json({
+          id: 100001,
+          name: 'Markalı Kasko',
+          insuranceCompanyId: 49,
+          branch: 'KASKO',
+          type: 'WEB_SERVICE',
+          enabled: false,
+          online: false,
+          branded: true,
+          code: null,
+          supportedDocumentLanguages: [0],
+        });
+      })
+    );
+
+    const result = await t.client.admin.products.create({
+      name: 'Markalı Kasko',
+      insuranceCompanyId: 49,
+      productBranch: ProductBranch.Kasko,
+      type: InsuranceProductType.WebService,
+      branded: true,
+    });
+
+    expect(receivedBody).toEqual({
+      name: 'Markalı Kasko',
+      insuranceCompanyId: 49,
+      productBranch: 'KASKO',
+      type: 'WEB_SERVICE',
+      branded: true,
+    });
+    expect(result.kind).toBe('success');
+    if (result.kind === 'success') {
+      expect(result.data.branded).toBe(true);
+    }
+  });
+
   it('create maps 409 to ResourceDuplicate', async () => {
     server.use(http.post(`${BASE_URL}/products`, () => conflict('Product 2471 exists')));
 
@@ -141,6 +182,30 @@ describe('AdminProductsClient', () => {
 
     expect(methodSeen).toBe('PUT');
     expect(receivedBody).toEqual({ name: 'Yeni Kasko 2', code: null, productId: 100000 });
+    expect(result.kind).toBe('success');
+  });
+
+  it('update sends branded when it is given', async () => {
+    let receivedBody: unknown;
+    server.use(
+      http.put(`${BASE_URL}/products/:productId`, async ({ request }) => {
+        receivedBody = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+
+    const result = await t.client.admin.products.update(100001, {
+      name: 'Markalı Kasko',
+      code: 'MK-1',
+      branded: false,
+    });
+
+    expect(receivedBody).toEqual({
+      name: 'Markalı Kasko',
+      code: 'MK-1',
+      branded: false,
+      productId: 100001,
+    });
     expect(result.kind).toBe('success');
   });
 

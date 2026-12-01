@@ -42,12 +42,14 @@ export class InsurUpAdminProductsClient {
   }
 
   /**
-   * Renames a product or changes its code; the providers it is mapped to get the change.
+   * Renames a product, changes its code or whether it is branded; the providers it is mapped to get the change.
+   * `branded` left out stays as it is.
    *
-   * Bir ürünün adını veya kodunu değiştirir; eşleştirildiği sağlayıcılar değişikliği alır.
+   * Bir ürünün adını, kodunu veya markalı olup olmadığını değiştirir; eşleştirildiği sağlayıcılar değişikliği alır.
+   * `branded` gönderilmezse olduğu gibi kalır.
    *
    * @param productId Product id / Ürün kimliği
-   * @param request The new name and code / Yeni ad ve kod
+   * @param request The new name, code and branded flag / Yeni ad, kod ve markalı bilgisi
    */
   async update(
     productId: number,

@@ -1201,6 +1201,12 @@ export interface GetProposalByIdResult {
     readonly productType: InsuranceProductType;
 
     /**
+     * Whether the product is sold for one vehicle make only (branded kasko), as the catalogue says
+     * Ürünün yalnızca tek bir araç markası için satılıp satılmadığı (markalı kasko), kataloğa göre
+     */
+    readonly productBranded: boolean;
+
+    /**
      * Identifier of the coverage group this product belongs to
      * Bu ürünün ait olduğu teminat grubunun tanımlayıcısı
      */
