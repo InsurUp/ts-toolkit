@@ -376,6 +376,15 @@ export interface InsuranceProduct {
   readonly online: boolean;
 
   /**
+   * Whether the product is sold for one vehicle make only, such as an insurer's branded kasko. The admin panel sets it
+   * on the catalogue (`admin.products.create` / `admin.products.update`); it is the same for every agency.
+   *
+   * Ürünün yalnızca tek bir araç markası için satılıp satılmadığı (örneğin bir sigorta şirketinin markalı kaskosu).
+   * Admin paneli bunu katalogda ayarlar (`admin.products.create` / `admin.products.update`); tüm acenteler için aynıdır.
+   */
+  readonly branded: boolean;
+
+  /**
    * The insurance company's own code for the product (e.g. "F06"), or `null` when unknown. The online and
    * offline variants of one carrier product can share a code.
    *

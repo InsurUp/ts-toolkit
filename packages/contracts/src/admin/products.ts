@@ -30,21 +30,25 @@ export interface CreateInsuranceProductRequest {
   readonly enabled?: boolean;
   /** The insurance company's own code for the product, or `null`. */
   readonly code?: string | null;
+  /** Whether it is sold for one vehicle make only (branded kasko). Defaults to `false`. */
+  readonly branded?: boolean;
 }
 
 /**
- * Body of `admin.products.update`. Only the name and the code change: a product's insurance company, branch and type
- * are fixed when it is created. The product comes from the method's `productId` argument, which the SDK also writes
- * into the body.
+ * Body of `admin.products.update`. Only the name, the code and whether it is branded change: a product's insurance
+ * company, branch and type are fixed when it is created. The product comes from the method's `productId` argument,
+ * which the SDK also writes into the body.
  *
- * `admin.products.update` gövdesi. Yalnızca ad ve kod değişir: ürünün sigorta şirketi, branşı ve tipi oluşturulurken
- * belirlenir. Ürün, metodun `productId` argümanından gelir; SDK onu gövdeye de yazar.
+ * `admin.products.update` gövdesi. Yalnızca ad, kod ve markalı olup olmadığı değişir: ürünün sigorta şirketi, branşı
+ * ve tipi oluşturulurken belirlenir. Ürün, metodun `productId` argümanından gelir; SDK onu gövdeye de yazar.
  */
 export interface UpdateInsuranceProductRequest {
   /** Display name of the product. */
   readonly name: string;
   /** The insurance company's own code for the product, or `null` for none. */
   readonly code?: string | null;
+  /** Whether it is sold for one vehicle make only (branded kasko); omitted, it stays as it is. */
+  readonly branded?: boolean;
 }
 
 /**
