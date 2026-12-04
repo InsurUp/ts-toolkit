@@ -383,6 +383,22 @@ export enum OnarimServisTuru {
    * Sigortalı belirler - Poliçe sahibi onarım servisini kendisi seçer
    */
   SigortaliBelirler = 'SIGORTALI_BELIRLER',
+
+  /**
+   * Doğa Optimum service - A company-defined service network positioned between contracted
+   * private and authorized services, currently offered by Doğa Sigorta (InsurGateway key 49, value "6")
+   * Doğa Optimum servis - Sigorta şirketinin tanımladığı, anlaşmalı özel ve yetkili servis arasında
+   * konumlanan servis ağı; şu an Doğa Sigorta tarafından sunulur (InsurGateway key 49, değer "6")
+   */
+  DogaOptimumServis = 'DOGA_OPTIMUM_SERVIS',
+
+  /**
+   * Contracted brand authorized service - Authorized services of one specific vehicle brand with
+   * insurance company contracts, offered on brand-specific kasko products
+   * Anlaşmalı marka yetkili servis - Sigorta şirketi ile anlaşmalı, tek bir araç markasına özel
+   * yetkili servisler; markaya özel kasko ürünlerinde sunulur
+   */
+  AnlasmaliMarkaYetkiliServis = 'ANLASMALI_MARKA_YETKILI_SERVIS',
 }
 
 /**
