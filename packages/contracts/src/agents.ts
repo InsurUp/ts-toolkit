@@ -251,7 +251,11 @@ export type CallCenterAgentOptions =
       readonly password?: string;
       /** Response only; ignored on input / Yalnızca yanıt; girdide yok sayılır */
       readonly hasPassword: boolean;
-      readonly trunkNumber: string | null;
+      /**
+       * The agency's Telcorex address, for example `https://youragency.telcorex.com.tr:10443`; required on save
+       * Acentenin Telcorex adresi, örneğin `https://acenteniz.telcorex.com.tr:10443`; kaydederken zorunlu
+       */
+      readonly tenantAddress: string | null;
       readonly agentMappings: TelcorexAgentMapping[];
     } & CallCenterAgentOptionsBase);
 
