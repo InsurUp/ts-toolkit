@@ -10,6 +10,7 @@ import type {
   Currency,
   PaymentOption,
   Coverage,
+  CoverageCheck,
   CreditCard,
   InsuranceProductType,
   InsuranceParameter,
@@ -1175,6 +1176,14 @@ export interface GetProposalByIdResult {
      * Birleştirilmiş teminat görünümü (öncelik: PDF > servis sağlayıcı > başlangıç) — UI'da gösterilen
      */
     readonly optimalCoverage?: Coverage | null;
+
+    /**
+     * Coverages that came differently in the insurer's quote document than asked, or could not be verified from it;
+     * null when the agency's coverage check setting is off or the product is manual
+     * Sigorta şirketinin teklif belgesinde istenenden farklı gelen veya belgeden doğrulanamayan teminatlar;
+     * acentenin teminat kontrolü ayarı kapalıysa veya ürün manuelse null
+     */
+    readonly coverageCheck?: CoverageCheck | null;
 
     /**
      * Name of the insurance company providing this quote
