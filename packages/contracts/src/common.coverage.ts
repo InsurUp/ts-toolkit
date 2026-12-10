@@ -341,6 +341,67 @@ export interface CoverageTableRow {
 export type CoverageTable = readonly CoverageTableRow[];
 
 /**
+ * How a proposal product's coverage compares with what was asked for it, as checked against the
+ * insurer's quote document. Matching coverages are not listed.
+ *
+ * Bir teklif ürününün teminatının, sigorta şirketinin teklif belgesine göre istenenle nasıl
+ * karşılaştırıldığı. Eşleşen teminatlar listelenmez.
+ */
+export enum CoverageCheckState {
+  /**
+   * The quote document's value differs from the asked value
+   * Teklif belgesindeki değer istenen değerden farklı
+   */
+  Different = 'DIFFERENT',
+
+  /**
+   * The quote document did not yield the value (or there is no document yet); not a difference
+   * Teklif belgesinden değer okunamadı (veya henüz belge yok); fark sayılmaz
+   */
+  Unverified = 'UNVERIFIED',
+}
+
+/**
+ * One checked coverage of a proposal product.
+ *
+ * Bir teklif ürününün kontrol edilen tek bir teminatı.
+ */
+export interface CoverageCheckField {
+  /**
+   * The coverage's JSON key, as in the product's `initialCoverage` / `pdfCoverage` (e.g. `immLimitiAyrimsiz`)
+   * Teminatın JSON anahtarı; ürünün `initialCoverage` / `pdfCoverage` alanlarındakiyle aynı (ör. `immLimitiAyrimsiz`)
+   */
+  readonly field: string;
+
+  /**
+   * Whether the coverage differs or could not be verified
+   * Teminatın farklı mı yoksa doğrulanamamış mı olduğu
+   */
+  readonly state: CoverageCheckState;
+}
+
+/**
+ * The coverage check of a proposal product: the asked coverage (`initialCoverage`, the agent's revision on a
+ * revised product) against the insurer's quote document (`pdfCoverage`). The values themselves stay on those fields.
+ *
+ * Bir teklif ürününün teminat kontrolü: istenen teminat (`initialCoverage`, revize üründe acentenin revizesi)
+ * ile sigorta şirketinin teklif belgesi (`pdfCoverage`). Değerlerin kendisi bu alanlarda kalır.
+ */
+export interface CoverageCheck {
+  /**
+   * The coverages that differ or could not be verified; matching ones are left out
+   * Farklı gelen veya doğrulanamayan teminatlar; eşleşenler listelenmez
+   */
+  readonly fields: readonly CoverageCheckField[];
+
+  /**
+   * How many fields are {@link CoverageCheckState.Different}; unverified ones are not counted
+   * {@link CoverageCheckState.Different} olan alan sayısı; doğrulanamayanlar sayılmaz
+   */
+  readonly differentCount: number;
+}
+
+/**
  * Types of repair services in Turkish insurance industry.
  * These terms are specific to Turkish insurance regulations and practices.
  *
