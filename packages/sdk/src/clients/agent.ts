@@ -15,7 +15,7 @@ import type {
   GetB2CConfigFieldsResult,
   UpdateB2CConfigFieldsRequest,
   StartCallCenterCallRequest,
-  GetCallCenterAgentsResult,
+  GetCallCenterCapabilitiesResult,
 } from '@insurup/contracts';
 import { b2c } from '../core/endpoints.js';
 
@@ -221,11 +221,13 @@ export class InsurUpAgentClient {
   }
 
   /**
-   * Starts an outbound call through the agent's call center integration.
+   * Starts an outbound call: the number is sent to the call center for the current user.
+   * It must be one of the customer's numbers, otherwise the API answers 404.
    *
-   * Acentenin çağrı merkezi entegrasyonu üzerinden giden arama başlatır.
+   * Giden arama başlatır: numara, geçerli kullanıcı için çağrı merkezine gönderilir.
+   * Müşterinin numaralarından biri olmalıdır, aksi halde API 404 döner.
    *
-   * @param request Country code and phone number to call
+   * @param request Customer, country code and phone number to call
    * @returns Operation result
    */
   async startCallCenterCall(
@@ -236,15 +238,15 @@ export class InsurUpAgentClient {
   }
 
   /**
-   * Retrieves the agents reported by the call center provider.
+   * Tells whether the current user can start a call; the call center decides.
    *
-   * Çağrı merkezi sağlayıcısının bildirdiği temsilcileri getirir.
+   * Geçerli kullanıcının arama başlatıp başlatamayacağını bildirir; kararı çağrı merkezi verir.
    *
-   * @returns Call center agents
+   * @returns Call center capabilities
    */
-  async getCallCenterAgents(
+  async getCallCenterCapabilities(
     options?: RequestOptions
-  ): Promise<InsurUpResult<GetCallCenterAgentsResult>> {
-    return this.http.get<GetCallCenterAgentsResult>(callCenter.getAgents, options);
+  ): Promise<InsurUpResult<GetCallCenterCapabilitiesResult>> {
+    return this.http.get<GetCallCenterCapabilitiesResult>(callCenter.getCapabilities, options);
   }
 }

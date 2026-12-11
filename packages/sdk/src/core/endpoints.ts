@@ -94,7 +94,7 @@ export const agents = {
  */
 export const callCenter = {
   startCall: 'call-center/calls',
-  getAgents: 'call-center/agents',
+  getCapabilities: 'call-center/capabilities',
 } as const;
 
 /**

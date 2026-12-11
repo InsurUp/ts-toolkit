@@ -10,6 +10,7 @@ const mockFetch = vi.fn<typeof fetch>();
 vi.stubGlobal('fetch', mockFetch);
 
 const BASE_URL = 'https://test.api.com/api/';
+const CUSTOMER_ID = '0b9f6f5e-6d3c-4a57-9a53-2f5d1c0e7a11';
 
 describe('InsurUpAgentClient call center endpoints', () => {
   let client: DefaultInsurUpClient;
@@ -23,6 +24,7 @@ describe('InsurUpAgentClient call center endpoints', () => {
     mockFetch.mockResolvedValueOnce(MockFetchResponseFactory.empty());
 
     const result = await client.agents.startCallCenterCall({
+      customerId: CUSTOMER_ID,
       countryCode: 90,
       phoneNumber: '5551112233',
     });
@@ -31,21 +33,24 @@ describe('InsurUpAgentClient call center endpoints', () => {
     const [url, init] = mockFetch.mock.calls[0] ?? [];
     expect(String(url)).toBe(`${BASE_URL}call-center/calls`);
     expect(init?.method).toBe('POST');
-    expect(JSON.parse(String(init?.body))).toEqual({ countryCode: 90, phoneNumber: '5551112233' });
+    expect(JSON.parse(String(init?.body))).toEqual({
+      customerId: CUSTOMER_ID,
+      countryCode: 90,
+      phoneNumber: '5551112233',
+    });
   });
 
-  it('getCallCenterAgents sends GET call-center/agents and returns the agents', async () => {
-    const agents = [{ agentNumber: '101', firstName: 'Ada', lastName: 'Yilmaz', active: true }];
-    mockFetch.mockResolvedValueOnce(MockFetchResponseFactory.json({ agents }));
+  it('getCallCenterCapabilities sends GET call-center/capabilities and returns canStartCall', async () => {
+    mockFetch.mockResolvedValueOnce(MockFetchResponseFactory.json({ canStartCall: true }));
 
-    const result = await client.agents.getCallCenterAgents();
+    const result = await client.agents.getCallCenterCapabilities();
 
     const [url, init] = mockFetch.mock.calls[0] ?? [];
-    expect(String(url)).toBe(`${BASE_URL}call-center/agents`);
+    expect(String(url)).toBe(`${BASE_URL}call-center/capabilities`);
     expect(init?.method).toBe('GET');
     expect(result.kind).toBe('success');
     if (result.kind === 'success') {
-      expect(result.data.agents).toEqual(agents);
+      expect(result.data.canStartCall).toBe(true);
     }
   });
 });

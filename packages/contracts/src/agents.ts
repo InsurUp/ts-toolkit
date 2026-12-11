@@ -1877,32 +1877,28 @@ export interface MigrateAllAgentUsersResult {
 // ============================================================================
 
 /**
- * Request to start an outbound call through the agent's call center.
+ * Request to start an outbound call. The number is sent to the call center for the current user;
+ * it must be one of the customer's numbers, otherwise the API answers 404.
  *
- * Acentenin çağrı merkezi üzerinden giden arama başlatma isteği.
+ * Giden arama başlatma isteği. Numara, geçerli kullanıcı için çağrı merkezine gönderilir;
+ * müşterinin numaralarından biri olmalıdır, aksi halde API 404 döner.
  */
 export interface StartCallCenterCallRequest {
+  /**
+   * Customer the number belongs to.
+   *
+   * Numaranın ait olduğu müşteri.
+   */
+  readonly customerId: string;
   readonly countryCode: number;
   readonly phoneNumber: string;
 }
 
 /**
- * A call center agent as reported by the call center provider.
+ * Response telling whether the current user can start a call; the call center decides.
  *
- * Çağrı merkezi sağlayıcısının bildirdiği çağrı merkezi temsilcisi.
+ * Geçerli kullanıcının arama başlatıp başlatamayacağını bildiren yanıt; kararı çağrı merkezi verir.
  */
-export interface CallCenterAgentItem {
-  readonly agentNumber: string;
-  readonly firstName: string;
-  readonly lastName: string;
-  readonly active: boolean;
-}
-
-/**
- * Response containing the call center agents.
- *
- * Çağrı merkezi temsilcilerini içeren yanıt.
- */
-export interface GetCallCenterAgentsResult {
-  readonly agents: readonly CallCenterAgentItem[];
+export interface GetCallCenterCapabilitiesResult {
+  readonly canStartCall: boolean;
 }
