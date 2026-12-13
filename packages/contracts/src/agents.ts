@@ -171,6 +171,7 @@ export enum SmsImplementation {
 export enum CallCenterImplementation {
   None = 'None',
   AloTech = 'AloTech',
+  Telcorex = 'Telcorex',
 }
 
 /**
@@ -242,11 +243,46 @@ export type CallCenterAgentOptions =
       readonly clientId: string;
       readonly campaignKeyMappings: CampaignKeyMapping[];
       readonly listName: string;
+    } & CallCenterAgentOptionsBase)
+  | ({
+      readonly implementation: CallCenterImplementation.Telcorex;
+      readonly username: string;
+      /** Input only; the server never returns it / Yalnızca girdi; sunucu asla döndürmez */
+      readonly password?: string;
+      /** Response only; ignored on input / Yalnızca yanıt; girdide yok sayılır */
+      readonly hasPassword: boolean;
+      /**
+       * The agency's Telcorex address, for example `https://youragency.telcorex.com.tr:10443`; required on save
+       * Acentenin Telcorex adresi, örneğin `https://acenteniz.telcorex.com.tr:10443`; kaydederken zorunlu
+       */
+      readonly tenantAddress: string | null;
+      readonly agentMappings: TelcorexAgentMapping[];
     } & CallCenterAgentOptionsBase);
 
 type CallCenterAgentOptionsBase = {
   readonly tenant: string;
 };
+
+/**
+ * Maps an agent user to the extension number used by the Telcorex call center.
+ *
+ * Bir acente kullanıcısını Telcorex çağrı merkezinde kullanılan dahili numarayla eşler.
+ */
+export interface TelcorexAgentMapping {
+  /**
+   * Agent user identifier.
+   *
+   * Acente kullanıcısı kimliği.
+   */
+  readonly agentUserId: string;
+
+  /**
+   * Telcorex agent number.
+   *
+   * Telcorex temsilci numarası.
+   */
+  readonly agentNumber: string;
+}
 
 /**
  * Campaign key mapping for AloTech call center integration.
@@ -1834,4 +1870,35 @@ export interface UpdateB2CConfigFieldsRequest {
  */
 export interface MigrateAllAgentUsersResult {
   readonly migratedCount: number;
+}
+
+// ============================================================================
+// CALL CENTER TYPES
+// ============================================================================
+
+/**
+ * Request to start an outbound call. The number is sent to the call center for the current user;
+ * it must be one of the customer's numbers, otherwise the API answers 404.
+ *
+ * Giden arama başlatma isteği. Numara, geçerli kullanıcı için çağrı merkezine gönderilir;
+ * müşterinin numaralarından biri olmalıdır, aksi halde API 404 döner.
+ */
+export interface StartCallCenterCallRequest {
+  /**
+   * Customer the number belongs to.
+   *
+   * Numaranın ait olduğu müşteri.
+   */
+  readonly customerId: string;
+  readonly countryCode: number;
+  readonly phoneNumber: string;
+}
+
+/**
+ * Response telling whether the current user can start a call; the call center decides.
+ *
+ * Geçerli kullanıcının arama başlatıp başlatamayacağını bildiren yanıt; kararı çağrı merkezi verir.
+ */
+export interface GetCallCenterCapabilitiesResult {
+  readonly canStartCall: boolean;
 }

@@ -1,7 +1,7 @@
 import type { HttpTransport } from '../client/http.js';
 import type { InsurUpResult } from '../core/result.js';
 import type { RequestOptions } from '../core/options.js';
-import { agents } from '../core/endpoints.js';
+import { agents, callCenter } from '../core/endpoints.js';
 import type {
   GetCurrentAgentResult,
   UpdateCurrentAgentRequest,
@@ -14,6 +14,8 @@ import type {
   ReSyncAgentInsuranceCompanyWithInsuranceRequest,
   GetB2CConfigFieldsResult,
   UpdateB2CConfigFieldsRequest,
+  StartCallCenterCallRequest,
+  GetCallCenterCapabilitiesResult,
 } from '@insurup/contracts';
 import { b2c } from '../core/endpoints.js';
 
@@ -216,5 +218,35 @@ export class InsurUpAgentClient {
     options?: RequestOptions
   ): Promise<InsurUpResult> {
     return this.http.putNoContent(b2c.configFields.updateAll, request, options);
+  }
+
+  /**
+   * Starts an outbound call: the number is sent to the call center for the current user.
+   * It must be one of the customer's numbers, otherwise the API answers 404.
+   *
+   * Giden arama başlatır: numara, geçerli kullanıcı için çağrı merkezine gönderilir.
+   * Müşterinin numaralarından biri olmalıdır, aksi halde API 404 döner.
+   *
+   * @param request Customer, country code and phone number to call
+   * @returns Operation result
+   */
+  async startCallCenterCall(
+    request: StartCallCenterCallRequest,
+    options?: RequestOptions
+  ): Promise<InsurUpResult> {
+    return this.http.postNoContent(callCenter.startCall, request, options);
+  }
+
+  /**
+   * Tells whether the current user can start a call; the call center decides.
+   *
+   * Geçerli kullanıcının arama başlatıp başlatamayacağını bildirir; kararı çağrı merkezi verir.
+   *
+   * @returns Call center capabilities
+   */
+  async getCallCenterCapabilities(
+    options?: RequestOptions
+  ): Promise<InsurUpResult<GetCallCenterCapabilitiesResult>> {
+    return this.http.get<GetCallCenterCapabilitiesResult>(callCenter.getCapabilities, options);
   }
 }
