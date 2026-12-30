@@ -26,6 +26,9 @@ export * from './travel.js';
 export * from './proposals.js';
 export * from './proposal-events.js';
 export * from './maintenance.js';
+export * from './customerAuth.js';
+export * from './contactForm.js';
+export * from './b2c.js';
 
 // Meta types (hand-written)
 export type {

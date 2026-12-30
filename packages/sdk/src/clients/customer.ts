@@ -43,6 +43,11 @@ import type {
   GiveCustomerConsentRequest,
   GetCustomerConsentsResult,
   ConsentType,
+  GetCustomerRelationshipsResultItem,
+  CreateCustomerRelationshipRequest,
+  CreateCustomerRelationshipResult,
+  CreateCurrentCustomerRelationshipRequest,
+  UpdateCurrentCustomerRelationshipRequest,
 } from '@insurup/contracts';
 import {
   ALL_CUSTOMER_FIELDS,
@@ -641,6 +646,115 @@ export class InsurUpCustomerClient {
     return this.http.post<ExternalLookupCustomerResult>(
       endpoints.customers.externalLookup,
       { $type, ...rest },
+      options
+    );
+  }
+
+  /**
+   * Retrieves a customer's relatives. For agent users.
+   *
+   * Müşterinin yakınlarını getirir. Acente kullanıcıları içindir.
+   */
+  async getCustomerRelationships(
+    customerId: string,
+    options?: RequestOptions
+  ): Promise<InsurUpResult<GetCustomerRelationshipsResultItem[]>> {
+    return this.http.get<GetCustomerRelationshipsResultItem[]>(
+      endpoints.customers.relationships.getAll.render(customerId),
+      options
+    );
+  }
+
+  /**
+   * Relates two customers already on record. For agent users.
+   *
+   * Kayıtlı iki müşteri arasında yakınlık kurar. Acente kullanıcıları içindir.
+   */
+  async createCustomerRelationship(
+    request: CreateCustomerRelationshipRequest,
+    options?: RequestOptions
+  ): Promise<InsurUpResult<CreateCustomerRelationshipResult>> {
+    return this.http.post<CreateCustomerRelationshipResult>(
+      endpoints.customers.relationships.create.render(request.customerId),
+      request,
+      options
+    );
+  }
+
+  /**
+   * Removes one of a customer's relationships. For agent users.
+   *
+   * Müşterinin bir yakınlığını siler. Acente kullanıcıları içindir.
+   */
+  async deleteCustomerRelationship(
+    customerId: string,
+    relationshipId: string,
+    options?: RequestOptions
+  ): Promise<InsurUpResult> {
+    return this.http.deleteNoContent(
+      endpoints.customers.relationships.delete.render(customerId, relationshipId),
+      options
+    );
+  }
+
+  /**
+   * Retrieves the signed-in customer's own relatives.
+   *
+   * Oturum açan müşterinin kendi yakınlarını getirir.
+   */
+  async getCurrentCustomerRelationships(
+    options?: RequestOptions
+  ): Promise<InsurUpResult<GetCustomerRelationshipsResultItem[]>> {
+    return this.http.get<GetCustomerRelationshipsResultItem[]>(
+      endpoints.customers.relationships.getAllOfCurrentCustomer,
+      options
+    );
+  }
+
+  /**
+   * Adds a relative to the signed-in customer.
+   *
+   * Oturum açan müşteriye yakın ekler.
+   */
+  async createCurrentCustomerRelationship(
+    request: CreateCurrentCustomerRelationshipRequest,
+    options?: RequestOptions
+  ): Promise<InsurUpResult<CreateCustomerRelationshipResult>> {
+    return this.http.post<CreateCustomerRelationshipResult>(
+      endpoints.customers.relationships.createForCurrentCustomer,
+      request,
+      options
+    );
+  }
+
+  /**
+   * Replaces what one of the signed-in customer's relationships records about the relative; a field
+   * left out is cleared.
+   *
+   * Oturum açan müşterinin bir yakınının bilgilerini değiştirir; gönderilmeyen alan silinir.
+   */
+  async updateCurrentCustomerRelationship(
+    request: UpdateCurrentCustomerRelationshipRequest,
+    options?: RequestOptions
+  ): Promise<InsurUpResult> {
+    return this.http.putNoContent(
+      endpoints.customers.relationships.updateOfCurrentCustomer.render(request.relationshipId),
+      request,
+      options
+    );
+  }
+
+  /**
+   * Removes one of the signed-in customer's relationships.
+   *
+   * Oturum açan müşterinin bir yakınlığını siler.
+   */
+  async deleteCurrentCustomerRelationship(
+    relationshipId: string,
+    options?: RequestOptions
+  ): Promise<InsurUpResult> {
+    return this.http.deleteNoContent(
+      endpoints.customers.relationships.deleteOfCurrentCustomer.render(relationshipId),
       options
     );
   }

@@ -532,6 +532,13 @@ export interface LossPayeeClause {
    * Belirtilmişse kredi sözleşme numarası (ayarlandığında 6-20 alfanümerik karakter).
    */
   creditAgreementNumber: string | null;
+
+  /**
+   * The institution's 10-digit tax number, if specified.
+   *
+   * Belirtilmişse kurumun 10 haneli vergi numarası.
+   */
+  institutionTaxNumber?: string | null;
 }
 
 /**
