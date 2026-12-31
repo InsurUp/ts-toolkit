@@ -24,8 +24,11 @@ import type {
   GetProposalByIdResult,
   GetProposalProductPremiumDetailResult,
   PurchaseProposalProductSyncRequest,
+  PurchaseProposalProductSyncCreditCardRequest,
   PurchaseProposalProductSyncResult,
   PurchaseProposalProductAsyncRequest,
+  PurchaseProposalProductAsync3DSecureRequest,
+  PurchaseProposalProductAsyncThirdParty3DSecureRequest,
   PurchaseProposalProductAsyncResult,
   GetProposalProductCoverageResult,
   ReviseProposalRequest,
@@ -236,15 +239,17 @@ export class InsurUpProposalClient {
    * @returns Purchase confirmation with policy details / Poliçe detayları ile satın alma onayı
    */
   async purchaseProposalProductSync(
-    request: PurchaseProposalProductSyncRequest,
+    request: PurchaseProposalProductSyncRequest | PurchaseProposalProductSyncCreditCardRequest,
     options?: RequestOptions
   ): Promise<InsurUpResult<PurchaseProposalProductSyncResult>> {
+    // The backend reads `$type` only as the FIRST property of the JSON body, so it always leads.
+    const { $type, ...rest } = request;
     return this.http.post<PurchaseProposalProductSyncResult>(
       endpoints.proposals.purchaseProposalProductSync.render(
         request.proposalId,
         request.proposalProductId
       ),
-      request,
+      { $type, ...rest },
       options
     );
   }
@@ -258,15 +263,20 @@ export class InsurUpProposalClient {
    * @returns Purchase initiation confirmation / Satın alma başlatma onayı
    */
   async purchaseProposalProductAsync(
-    request: PurchaseProposalProductAsyncRequest,
+    request:
+      | PurchaseProposalProductAsyncRequest
+      | PurchaseProposalProductAsync3DSecureRequest
+      | PurchaseProposalProductAsyncThirdParty3DSecureRequest,
     options?: RequestOptions
   ): Promise<InsurUpResult<PurchaseProposalProductAsyncResult>> {
+    // The backend reads `$type` only as the FIRST property of the JSON body, so it always leads.
+    const { $type, ...rest } = request;
     return this.http.post<PurchaseProposalProductAsyncResult>(
       endpoints.proposals.purchaseProposalProductAsync.render(
         request.proposalId,
         request.proposalProductId
       ),
-      request,
+      { $type, ...rest },
       options
     );
   }

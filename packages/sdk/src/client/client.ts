@@ -30,6 +30,9 @@ import { InsurUpTemplateClient } from '../clients/template.js';
 import { InsurUpOAuthClientClient } from '../clients/oauthClient.js';
 import { InsurUpMeClient } from '../clients/me.js';
 import { InsurUpSystemClient } from '../clients/system.js';
+import { InsurUpCustomerAuthClient } from '../clients/customerAuth.js';
+import { InsurUpContactFormClient } from '../clients/contactForm.js';
+import { InsurUpB2CClient } from '../clients/b2c.js';
 import { InsurUpAdminClient } from '../clients/admin.js';
 
 /**
@@ -206,6 +209,28 @@ export class DefaultInsurUpClient<TContext = void> {
   public readonly system: InsurUpSystemClient;
 
   /**
+   * Customer Auth Client
+   *
+   * Signs an agency's customers in with an identity number and an SMS code. Agency staff and OAuth clients sign in
+   * with `createInsurUpAuth` instead.
+   */
+  public readonly customerAuth: InsurUpCustomerAuthClient;
+
+  /**
+   * Contact Form Client
+   *
+   * Sends a website visitor's message to an agency, without a token.
+   */
+  public readonly contactForm: InsurUpContactFormClient;
+
+  /**
+   * B2C Client
+   *
+   * Reads the settings of an agency's website by its domain, without a token.
+   */
+  public readonly b2c: InsurUpB2CClient;
+
+  /**
    * Admin Panel Client
    *
    * Provides every admin panel operation, grouped by area (users, roles, agencies and billing, catalog,
@@ -258,6 +283,9 @@ export class DefaultInsurUpClient<TContext = void> {
     this.oauthClients = new InsurUpOAuthClientClient(this.http);
     this.me = new InsurUpMeClient(this.http);
     this.system = new InsurUpSystemClient(this.http);
+    this.customerAuth = new InsurUpCustomerAuthClient(this.http);
+    this.contactForm = new InsurUpContactFormClient(this.http);
+    this.b2c = new InsurUpB2CClient(this.http);
     this.admin = new InsurUpAdminClient(this.http);
   }
 

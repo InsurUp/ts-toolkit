@@ -169,6 +169,19 @@ export enum VacancyDurationOption {
   MoreThanOneMonth = 1,
 }
 
+/**
+ * Football club of a supporter's Kasko.
+ *
+ * Taraftar kaskosu için futbol kulübü.
+ */
+export enum SupporterClub {
+  /** Not specified / Belirsiz */
+  Belirsiz = 'BELIRSIZ',
+  Fenerbahce = 'FENERBAHCE',
+  Konyaspor = 'KONYASPOR',
+  Trabzonspor = 'TRABZONSPOR',
+}
+
 // ============================================================================
 // PROPOSAL SNAPSHOT TYPES
 // ============================================================================
@@ -262,6 +275,16 @@ type ProposalSnapshotBase = {
 // ============================================================================
 
 /**
+ * A discount code of one insurance company.
+ *
+ * Bir sigorta şirketine ait indirim kodu.
+ */
+export interface InsuranceCompanyDiscountCode {
+  readonly insuranceCompanyId: number;
+  readonly code: string;
+}
+
+/**
  * Union type for all proposal creation requests
  * Tüm teklif oluşturma talepleri için birleşim türü
  */
@@ -270,6 +293,10 @@ export type CreateProposalRequest =
       readonly $type: 'kasko';
       readonly productBranch: ProductBranch.Kasko;
       readonly vehicleId: string;
+      /** At most one per insurance company, each forwarded to its company / Şirket başına en fazla bir kod */
+      readonly insurerDiscountCodes?: readonly InsuranceCompanyDiscountCode[] | null;
+      /** For the insurance products made for a club's supporters / Taraftar kaskosu için seçilen kulüp */
+      readonly supporterClub?: `${SupporterClub}` | null;
       readonly coverage?: Extract<Coverage, { productBranch: ProductBranch.Kasko }> | null;
     } & CreateProposalRequestBase)
   | ({
@@ -383,6 +410,26 @@ type CreateProposalRequestBase = {
    * "Yenileme Dönemi Dışında" warning. Ignored by other branches.
    */
   readonly forceBypassRenewalPeriod?: boolean;
+  /**
+   * Starts a Kasko/Trafik proposal on `policyStartDate` (today without one) instead of the old
+   * policy's end date.
+   */
+  readonly ignoreOldPolicyEndDate?: boolean;
+  /**
+   * Also takes the paired branch's proposal (Trafik for Kasko, Kasko for Trafik) for the same
+   * customers and vehicle. Ignored by other branches and for customer users.
+   */
+  readonly requestCrossSell?: boolean;
+  /**
+   * The agent user to represent the proposal, when it is not the caller. Needs the proposal assign
+   * permission.
+   */
+  readonly representativeId?: string | null;
+  /**
+   * The caller's own data to keep with the proposal, such as raw UTM and click identifiers: a JSON
+   * object of at most 16 KB, without personal, health, credential or payment data.
+   */
+  readonly metadata?: Readonly<Record<string, unknown>> | null;
 };
 
 /**
@@ -421,6 +468,15 @@ export interface GetProposalProductPremiumDetailRequest {
  */
 export interface PurchaseProposalProductSyncRequest {
   /**
+   * Polymorphic discriminator naming the payment method. The backend refuses a purchase without it;
+   * it is optional here only so that existing callers keep compiling.
+   *
+   * Ödeme yöntemini belirten ayırt edici alan. Sunucu bu alan olmadan satın almayı reddeder; burada
+   * yalnızca mevcut çağrılar derlenmeye devam etsin diye isteğe bağlıdır.
+   */
+  readonly $type?: 'credit-card' | 'open-account';
+
+  /**
    * Unique identifier of the proposal containing the product to be purchased
    * Satın alınacak ürünü içeren teklifin benzersiz tanımlayıcısı
    */
@@ -437,6 +493,21 @@ export interface PurchaseProposalProductSyncRequest {
    * Prim ödeme planı için taksit sayısı
    */
   readonly installmentNumber: number;
+
+  /**
+   * The caller's own data to keep with the purchase: a JSON object of at most 16 KB
+   * Satın alma ile birlikte saklanacak, çağıranın kendi verisi: en fazla 16 KB'lık bir JSON nesnesi
+   */
+  readonly metadata?: Readonly<Record<string, unknown>> | null;
+
+  /**
+   * Whether the customer wants the policy renewed every year; reaches the insurance company for Konut only.
+   * Leave it out when the customer was not asked.
+   *
+   * Müşterinin poliçenin her yıl yenilenmesini isteyip istemediği; sigorta şirketine yalnızca Konut'ta iletilir.
+   * Müşteriye sorulmadıysa gönderilmez.
+   */
+  readonly isAutoRenewal?: boolean | null;
 }
 
 /**
@@ -444,6 +515,8 @@ export interface PurchaseProposalProductSyncRequest {
  * Kredi kartı satın alma talebi
  */
 export interface PurchaseProposalProductSyncCreditCardRequest extends PurchaseProposalProductSyncRequest {
+  readonly $type?: 'credit-card';
+
   /**
    * Credit card information for payment processing
    * Ödeme işlemi için kredi kartı bilgileri
@@ -455,10 +528,8 @@ export interface PurchaseProposalProductSyncCreditCardRequest extends PurchasePr
  * Open Account Purchase Request
  * Açık hesap satın alma talebi
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface PurchaseProposalProductSyncOpenAccountRequest extends PurchaseProposalProductSyncRequest {
-  // No additional properties for open account payment
-  // Açık hesap ödemesi için ek özellik yok
+  readonly $type?: 'open-account';
 }
 
 /**
@@ -469,6 +540,15 @@ export interface PurchaseProposalProductSyncOpenAccountRequest extends PurchaseP
  * Asenkron işleme kullanarak bir tekliften sigorta ürünü satın alma talebi.
  */
 export interface PurchaseProposalProductAsyncRequest {
+  /**
+   * Polymorphic discriminator naming the payment method. The backend refuses a purchase without it;
+   * it is optional here only so that existing callers keep compiling.
+   *
+   * Ödeme yöntemini belirten ayırt edici alan. Sunucu bu alan olmadan satın almayı reddeder; burada
+   * yalnızca mevcut çağrılar derlenmeye devam etsin diye isteğe bağlıdır.
+   */
+  readonly $type?: '3d-secure' | 'insurance-company-redirect' | 'third-party-3d-secure';
+
   /**
    * Unique identifier of the insurance proposal containing the product to purchase
    * Satın alınacak ürünü içeren sigorta teklifinin benzersiz tanımlayıcısı
@@ -492,6 +572,21 @@ export interface PurchaseProposalProductAsyncRequest {
    * Ödeme sürecini tamamladıktan sonra müşterinin yönlendirilmesi gereken URL
    */
   readonly callbackUrl: string;
+
+  /**
+   * The caller's own data to keep with the purchase: a JSON object of at most 16 KB
+   * Satın alma ile birlikte saklanacak, çağıranın kendi verisi: en fazla 16 KB'lık bir JSON nesnesi
+   */
+  readonly metadata?: Readonly<Record<string, unknown>> | null;
+
+  /**
+   * Whether the customer wants the policy renewed every year; reaches the insurance company for Konut only.
+   * Leave it out when the customer was not asked.
+   *
+   * Müşterinin poliçenin her yıl yenilenmesini isteyip istemediği; sigorta şirketine yalnızca Konut'ta iletilir.
+   * Müşteriye sorulmadıysa gönderilmez.
+   */
+  readonly isAutoRenewal?: boolean | null;
 }
 
 /**
@@ -499,6 +594,25 @@ export interface PurchaseProposalProductAsyncRequest {
  * 3D Secure asenkron satın alma talebi
  */
 export interface PurchaseProposalProductAsync3DSecureRequest extends PurchaseProposalProductAsyncRequest {
+  readonly $type?: '3d-secure';
+
+  /**
+   * Credit card information for processing the payment
+   * Ödemeyi işlemek için kredi kartı bilgileri
+   */
+  readonly card: CreditCard;
+}
+
+/**
+ * Third-Party 3D Secure Async Purchase Request
+ *
+ * Takes the payment through an external payment provider's 3D Secure instead of the insurance company's.
+ *
+ * Ödemeyi sigorta şirketi yerine harici bir ödeme sağlayıcısının 3D Secure adımıyla alır.
+ */
+export interface PurchaseProposalProductAsyncThirdParty3DSecureRequest extends PurchaseProposalProductAsyncRequest {
+  readonly $type: 'third-party-3d-secure';
+
   /**
    * Credit card information for processing the payment
    * Ödemeyi işlemek için kredi kartı bilgileri
@@ -510,10 +624,8 @@ export interface PurchaseProposalProductAsync3DSecureRequest extends PurchasePro
  * Insurance Company Redirect Async Purchase Request
  * Sigorta şirketi yönlendirme asenkron satın alma talebi
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface PurchaseProposalProductAsyncInsuranceCompanyRedirectRequest extends PurchaseProposalProductAsyncRequest {
-  // No additional properties for insurance company redirect
-  // Sigorta şirketi yönlendirmesi için ek özellik yok
+  readonly $type?: 'insurance-company-redirect';
 }
 
 /**

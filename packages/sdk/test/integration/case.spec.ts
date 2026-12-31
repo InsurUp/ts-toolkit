@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { http, HttpResponse } from 'msw';
+import { Channel, ProductBranch } from '@insurup/contracts';
+import type { CreateNewSaleOpportunityCaseRequest } from '@insurup/contracts';
 import { InsurUpServerErrorType } from '../../src/core/result';
 import { BASE_URL, server } from './server';
 import { notFound, setupIntegrationTest } from './setup';
@@ -103,6 +105,32 @@ describe('CaseClient', () => {
     if (result.kind === 'success') {
       expect(result.data[0]?.name).toBe(sampleCaseAutomations[0]?.name);
     }
+  });
+
+  it('createNewSaleOpportunityCase sends the branch, advertising and metadata as given', async () => {
+    let receivedBody: unknown;
+    server.use(
+      http.post(`${BASE_URL}/cases\\:new-sale-opportunity`, async ({ request }) => {
+        receivedBody = await request.json();
+        return HttpResponse.json('CASE-1');
+      })
+    );
+    const request: CreateNewSaleOpportunityCaseRequest = {
+      customerId: 'C-1',
+      assetType: null,
+      assetId: null,
+      productBranch: ProductBranch.Kasko,
+      channel: Channel.Website,
+      agentBranchId: 'B-1',
+      advertisingSource: 'google',
+      advertisingCampaign: 'kasko-2026',
+      metadata: { attribution: { utm_source: 'google' } },
+    };
+
+    const result = await t.client.cases.createNewSaleOpportunityCase(request);
+
+    expect(receivedBody).toEqual(request);
+    expect(result.kind === 'success' && result.data).toBe('CASE-1');
   });
 
   it('getCasePriorityTemplates returns priority templates', async () => {

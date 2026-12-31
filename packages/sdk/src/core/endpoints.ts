@@ -22,6 +22,15 @@ export const contactForm = {
 } as const;
 
 /**
+ * Customer sign-in endpoints
+ */
+export const customerAuth = {
+  loginOrRegister: 'auth/customer/login-or-register',
+  verifyMfa: 'auth/customer/verify-mfa',
+  refreshToken: 'auth/customer/refresh',
+} as const;
+
+/**
  * Agent management endpoints
  */
 export const agents = {
@@ -393,6 +402,50 @@ export const customers = {
       definition: 'customers/{CustomerId}/consents',
       render: (customerId: string): string =>
         'customers/{CustomerId}/consents'.replace('{CustomerId}', encodeURIComponent(customerId)),
+    },
+  },
+
+  relationships: {
+    getAll: {
+      definition: 'customers/{CustomerId}/relationships',
+      render: (customerId: string): string =>
+        'customers/{CustomerId}/relationships'.replace(
+          '{CustomerId}',
+          encodeURIComponent(customerId)
+        ),
+    },
+    create: {
+      definition: 'customers/{CustomerId}/relationships',
+      render: (customerId: string): string =>
+        'customers/{CustomerId}/relationships'.replace(
+          '{CustomerId}',
+          encodeURIComponent(customerId)
+        ),
+    },
+    delete: {
+      definition: 'customers/{CustomerId}/relationships/{RelationshipId}',
+      render: (customerId: string, relationshipId: string): string =>
+        'customers/{CustomerId}/relationships/{RelationshipId}'
+          .replace('{CustomerId}', encodeURIComponent(customerId))
+          .replace('{RelationshipId}', encodeURIComponent(relationshipId)),
+    },
+    getAllOfCurrentCustomer: 'customers/me/relationships',
+    createForCurrentCustomer: 'customers/me/relationships',
+    updateOfCurrentCustomer: {
+      definition: 'customers/me/relationships/{RelationshipId}',
+      render: (relationshipId: string): string =>
+        'customers/me/relationships/{RelationshipId}'.replace(
+          '{RelationshipId}',
+          encodeURIComponent(relationshipId)
+        ),
+    },
+    deleteOfCurrentCustomer: {
+      definition: 'customers/me/relationships/{RelationshipId}',
+      render: (relationshipId: string): string =>
+        'customers/me/relationships/{RelationshipId}'.replace(
+          '{RelationshipId}',
+          encodeURIComponent(relationshipId)
+        ),
     },
   },
 } as const;
@@ -1392,6 +1445,16 @@ export const templates = {
  * B2C Configuration endpoints
  */
 export const b2c = {
+  getConfig: {
+    definition: 'b2c/config',
+    render: (domain: string): string => withQuery('b2c/config', { domain }),
+  },
+
+  getBootstrap: {
+    definition: 'b2c/bootstrap',
+    render: (domain: string): string => withQuery('b2c/bootstrap', { domain }),
+  },
+
   configFields: {
     getAll: 'b2c/config/fields',
     updateAll: 'b2c/config/fields',
@@ -1950,6 +2013,8 @@ export const admin = {
  * Main endpoints export object
  */
 export const endpoints = {
+  contactForm,
+  customerAuth,
   customers,
   vehicles,
   vehicleParameters,

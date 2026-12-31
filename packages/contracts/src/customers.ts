@@ -94,6 +94,7 @@ export enum Job {
   Officer = 'OFFICER',
   Retired = 'RETIRED',
   Housewife = 'HOUSEWIFE',
+  PublicEmployee = 'PUBLIC_EMPLOYEE',
 }
 
 /**
@@ -194,6 +195,18 @@ export enum ConsentAction {
   Given = 'GIVEN',
   /** Consent was withdrawn */
   Revoked = 'REVOKED',
+}
+
+/**
+ * How a customer's relative relates to them.
+ * Bir yakının müşteriye yakınlığı.
+ */
+export enum RelationType {
+  Spouse = 'SPOUSE',
+  Child = 'CHILD',
+  /** Derived from a child link only; a relationship cannot be created with it */
+  Parent = 'PARENT',
+  Sibling = 'SIBLING',
 }
 
 // ============================================================================
@@ -1112,6 +1125,113 @@ export interface ConsentHistoryItem {
 export interface GetCustomerConsentsResult {
   readonly consents: readonly CustomerConsent[];
   readonly history: readonly ConsentHistoryItem[];
+}
+
+// ============================================================================
+// RELATIONSHIP TYPES
+// ============================================================================
+
+/**
+ * What a relationship records about the relative, kept apart from the relative's own customer record.
+ *
+ * Bir yakınlık kaydının yakın hakkında tuttuğu bilgiler; yakının kendi müşteri kaydından ayrıdır.
+ */
+export interface CustomerRelationshipProfile {
+  readonly fullName: string | null;
+  readonly identityNumber: string | null;
+  /** YYYY-MM-DD (DateOnly) */
+  readonly birthDate: string | null;
+  readonly email: string | null;
+  readonly phoneNumber: CustomerPhoneNumber | null;
+  readonly gender: Gender | null;
+  readonly height: number | null;
+  readonly weight: number | null;
+  readonly job: Job | null;
+  readonly surgeries: readonly Surgery[];
+  readonly diseases: readonly Disease[];
+}
+
+/**
+ * One of a customer's relatives.
+ *
+ * Müşterinin yakınlarından biri.
+ */
+export interface GetCustomerRelationshipsResultItem {
+  readonly id: string;
+  readonly customerId: string;
+  /** The relative's customer id, as proposals take it in `additionalInsuredCustomers` */
+  readonly relatedCustomerId: string;
+  readonly relatedCustomerType: CustomerType;
+  readonly relationType: RelationType;
+  readonly relatedCustomerName: string;
+  readonly relatedCustomerEmail: string | null;
+  readonly relatedCustomerPhoneNumber: string | null;
+  readonly createdAt: string;
+  /** Whether the customer added the relative, rather than the agency / Yakını acente değil, müşteri ekledi */
+  readonly isCustomerCreated: boolean;
+  /** null when nothing was recorded, as on a derived relationship */
+  readonly profile: CustomerRelationshipProfile | null;
+}
+
+/**
+ * Request to relate two customers already on record. The backend also creates the links that follow
+ * from it, such as a new child's to its siblings.
+ *
+ * Kayıtlı iki müşteri arasında yakınlık kurma isteği. Bundan doğan bağlar da (yeni çocuğun
+ * kardeşleriyle bağı gibi) sunucuda oluşturulur.
+ */
+export interface CreateCustomerRelationshipRequest {
+  readonly customerId: string;
+  readonly relatedCustomerId: string;
+  /** How `relatedCustomerId` relates to `customerId`; `PARENT` is refused */
+  readonly relationType: RelationType;
+}
+
+/**
+ * Response for a created relationship.
+ */
+export interface CreateCustomerRelationshipResult {
+  /** The relationship asked for and those derived from it / İstenen ve ondan türetilen yakınlıklar */
+  readonly ids: readonly string[];
+}
+
+/**
+ * The relative's details in the signed-in customer's requests.
+ */
+interface CurrentCustomerRelationshipDetails {
+  readonly fullName: string;
+  /** YYYY-MM-DD (DateOnly) */
+  readonly birthDate: string;
+  readonly email?: string | null;
+  readonly phoneNumber?: CustomerPhoneNumber | null;
+  readonly gender?: Gender | null;
+  readonly height?: number | null;
+  readonly weight?: number | null;
+  readonly job?: Job | null;
+  readonly surgeries?: readonly Surgery[];
+  readonly diseases?: readonly Disease[];
+}
+
+/**
+ * Request of the signed-in customer to add a relative, found or registered by identity number.
+ *
+ * Oturum açan müşterinin yakın ekleme isteği; yakın, kimlik numarasıyla bulunur ya da kaydedilir.
+ */
+export interface CreateCurrentCustomerRelationshipRequest extends CurrentCustomerRelationshipDetails {
+  /** `PARENT` is refused / `PARENT` kabul edilmez */
+  readonly relationType: RelationType;
+  readonly identityNumber: string;
+}
+
+/**
+ * Request of the signed-in customer to replace what a relationship records about the relative.
+ * A field left out is cleared, so send the ones to keep, `surgeries` and `diseases` included.
+ *
+ * Oturum açan müşterinin bir yakınının bilgilerini değiştirme isteği. Gönderilmeyen alan silinir;
+ * korunacak alanlar, `surgeries` ve `diseases` dahil, gönderilmelidir.
+ */
+export interface UpdateCurrentCustomerRelationshipRequest extends CurrentCustomerRelationshipDetails {
+  readonly relationshipId: string;
 }
 
 // ============================================================================

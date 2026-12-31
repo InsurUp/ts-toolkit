@@ -279,7 +279,7 @@ graph TB
 
 The SDK uses a **compositional architecture**:
 
-- `DefaultInsurUpClient` aggregates 20 specialized clients, plus the `admin` group
+- `DefaultInsurUpClient` aggregates 24 specialized clients, plus the `admin` group
 - All clients share `HttpTransport` and `GraphQLTransport` instances
 - GraphQL queries support filtering, searching, sorting, and type-safe field selection
 - Request/response interceptors hook into the transport layer
@@ -504,29 +504,33 @@ const client = new DefaultInsurUpClient({
 
 Access specialized clients through the main client instance:
 
-| Client                 | Description                                  |
-| ---------------------- | -------------------------------------------- |
-| `client.customers`     | Customer profiles, contact info, health data |
-| `client.policies`      | Policy details, documents, representatives   |
-| `client.proposals`     | Insurance proposals, comparisons, purchasing |
-| `client.vehicles`      | Vehicle data, brand/model lookups            |
-| `client.properties`    | Property data, DASK earthquake insurance     |
-| `client.coverage`      | Coverage configuration, coverage groups      |
-| `client.cases`         | Service requests, claims, complaints         |
-| `client.agents`        | Agent profiles, company connections          |
-| `client.agentBranches` | Branch management                            |
-| `client.agentRoles`    | Role-based access control                    |
-| `client.agentUsers`    | Agency staff management                      |
-| `client.agentSetup`    | Agent onboarding                             |
-| `client.webhooks`      | Event notifications, integrations            |
-| `client.oauthClients`  | OAuth client management, redirect URIs       |
-| `client.insurance`     | Companies, products, resource keys           |
-| `client.files`         | File uploads and management                  |
-| `client.languages`     | Localization support                         |
-| `client.templates`     | Document and email templates                 |
-| `client.plugins`       | Plugin bundles, versions, config and logs    |
-| `client.me`            | The signed-in person's agencies and invites  |
-| `client.admin`         | Admin panel operations (see below)           |
+| Client                 | Description                                   |
+| ---------------------- | --------------------------------------------- |
+| `client.customers`     | Customer profiles, contact info, health data  |
+| `client.policies`      | Policy details, documents, representatives    |
+| `client.proposals`     | Insurance proposals, comparisons, purchasing  |
+| `client.vehicles`      | Vehicle data, brand/model lookups             |
+| `client.properties`    | Property data, DASK earthquake insurance      |
+| `client.coverage`      | Coverage configuration, coverage groups       |
+| `client.cases`         | Service requests, claims, complaints          |
+| `client.agents`        | Agent profiles, company connections           |
+| `client.agentBranches` | Branch management                             |
+| `client.agentRoles`    | Role-based access control                     |
+| `client.agentUsers`    | Agency staff management                       |
+| `client.agentSetup`    | Agent onboarding                              |
+| `client.webhooks`      | Event notifications, integrations             |
+| `client.oauthClients`  | OAuth client management, redirect URIs        |
+| `client.insurance`     | Companies, products, resource keys            |
+| `client.files`         | File uploads and management                   |
+| `client.languages`     | Localization support                          |
+| `client.templates`     | Document and email templates                  |
+| `client.plugins`       | Plugin bundles, versions, config and logs     |
+| `client.me`            | The signed-in person's agencies and invites   |
+| `client.system`        | The platform's own state, such as maintenance |
+| `client.customerAuth`  | Customers' sign-in with an SMS code           |
+| `client.contactForm`   | A visitor's message to an agency              |
+| `client.b2c`           | An agency's website settings by domain        |
+| `client.admin`         | Admin panel operations (see below)            |
 
 ### Admin panel
 

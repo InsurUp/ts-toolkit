@@ -1135,7 +1135,7 @@ export interface CreateNewSaleOpportunityCaseRequest {
    *
    * TR: Varsa, satış fırsatı ile ilgili varlığın türü.
    */
-  readonly assetType?: AssetType;
+  readonly assetType?: AssetType | null;
 
   /**
    * Asset ID / Varlık Kimliği
@@ -1144,7 +1144,7 @@ export interface CreateNewSaleOpportunityCaseRequest {
    *
    * TR: Varsa, satış fırsatı ile ilgili varlığın benzersiz tanımlayıcısı.
    */
-  readonly assetId?: string;
+  readonly assetId?: string | null;
 
   /**
    * Insurance Product Branch / Sigorta Ürün Dalı
@@ -1163,6 +1163,42 @@ export interface CreateNewSaleOpportunityCaseRequest {
    * TR: Satış fırsatının takip edileceği kanal.
    */
   readonly channel?: Channel;
+
+  /**
+   * Agent Branch ID / Acente Şube Kimliği
+   *
+   * EN: The agency branch the sale opportunity belongs to, if applicable.
+   *
+   * TR: Varsa, satış fırsatının ait olduğu acente şubesi.
+   */
+  readonly agentBranchId?: string | null;
+
+  /**
+   * Advertising Source / Reklam Kaynağı
+   *
+   * EN: The advertising source that brought the customer, if known.
+   *
+   * TR: Biliniyorsa, müşteriyi getiren reklam kaynağı.
+   */
+  readonly advertisingSource?: string | null;
+
+  /**
+   * Advertising Campaign / Reklam Kampanyası
+   *
+   * EN: The advertising campaign that brought the customer, if known.
+   *
+   * TR: Biliniyorsa, müşteriyi getiren reklam kampanyası.
+   */
+  readonly advertisingCampaign?: string | null;
+
+  /**
+   * Metadata / Ek Veri
+   *
+   * EN: The caller's own data to keep with the case: a JSON object of at most 16 KB.
+   *
+   * TR: Talep ile birlikte saklanacak, çağıranın kendi verisi: en fazla 16 KB'lık bir JSON nesnesi.
+   */
+  readonly metadata?: Readonly<Record<string, unknown>> | null;
 }
 
 /**
